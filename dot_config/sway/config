@@ -237,7 +237,7 @@ set $urgent-text														#DCA561
 set $urgent-indicator												#DCA561
 
 # Font
-font pango:Iosevka Nerd Font 10
+font pango:Iosevka Term 10
 
 # hide_edge_borders smart
 default_border pixel 1

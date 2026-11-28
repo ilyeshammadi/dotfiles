@@ -2,7 +2,6 @@
   "layer": "top",
   "position": "bottom",
   "separator": true,
-  "font": "Monospace 12",
   "modules-left": ["sway/workspaces", "sway/mode"],
   "modules-right": [
     "cpu",

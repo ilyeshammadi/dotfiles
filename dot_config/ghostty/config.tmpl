@@ -1,9 +1,10 @@
 # Font
-{{ if eq .chezmoi.os "darwin" }}
 font-family = "Iosevka Term"
+# Repeated font-family entries are fallbacks, tried in order
+font-family = "Symbols Nerd Font Mono"
+{{ if eq .chezmoi.os "darwin" }}
 font-size = 20
 {{ else if eq .chezmoi.os "linux" }}
-font-family = "IosevkaTerm Nerd Font"
 font-size = 15
 {{ end }}
 
