@@ -78,6 +78,8 @@ local servers = {
   gopls = {
     settings = {
       gopls = {
+        -- Otherwise gopls ignores files behind `//go:build integration`.
+        buildFlags = { '-tags=integration' },
         hints = {
           assignVariableTypes = true,
           compositeLiteralFields = true,
