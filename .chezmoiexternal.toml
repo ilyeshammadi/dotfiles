@@ -4,3 +4,16 @@
     exact = true
     stripComponents = 1
     refreshPeriod = "168h"
+
+[".config/tuicr/themes/rose-pine.toml"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/bosacky/rose-pine-tuicr/main/dist/rose-pine.toml"
+    refreshPeriod = "168h"
+
+[".config/tuicr/themes/rose-pine.tmTheme"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/bosacky/rose-pine-tuicr/main/dist/rose-pine.tmTheme"
+    refreshPeriod = "168h"
+    # no italics, like nvim
+    filter.command = "sed"
+    filter.args = ["-E", "s#<string>italic ?</string>#<string></string>#"]
