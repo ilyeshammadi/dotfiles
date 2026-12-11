@@ -10,7 +10,7 @@
     url = "https://raw.githubusercontent.com/bosacky/rose-pine-tuicr/main/dist/rose-pine.toml"
     refreshPeriod = "168h"
 
-[".config/tuicr/themes/rose-pine.tmTheme"]
+[".config/bat/themes/rose-pine.tmTheme"]
     type = "file"
     url = "https://raw.githubusercontent.com/bosacky/rose-pine-tuicr/main/dist/rose-pine.tmTheme"
     refreshPeriod = "168h"
