@@ -22,3 +22,5 @@ hipatterns.setup {
     hex_color = hipatterns.gen_highlighter.hex_color(),
   },
 }
+
+vim.keymap.set('n', 'go', MiniDiff.toggle_overlay, { desc = 'Toggle diff overlay' })

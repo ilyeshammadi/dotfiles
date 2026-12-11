@@ -26,3 +26,8 @@ vim.api.nvim_set_hl(0, 'DapBreakpointRejected', { fg = palette.muted })
 vim.api.nvim_set_hl(0, 'DapLogPoint', { fg = palette.foam })
 vim.api.nvim_set_hl(0, 'DapStopped', { fg = palette.pine })
 vim.api.nvim_set_hl(0, 'debugPC', { bg = palette.highlight_med })
+
+-- set correct highlighting for mini.diff
+for _, g in ipairs { 'MiniDiffOverAdd', 'MiniDiffOverChange' } do
+  vim.api.nvim_set_hl(0, g, { bg = vim.api.nvim_get_hl(0, { name = g }).bg })
+end
