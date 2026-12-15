@@ -4,15 +4,22 @@
     "npm:pi-claude-bridge",
     "npm:pi-web-access",
     "npm:pi-lens",
-    "npm:pi-plan"
-    "npm:no-vibe"
+    "npm:pi-plan",
+    "npm:no-vibe",
     "npm:@inobit/pi-themes",
-    "npm:@dietrichgebert/ponytail",
+    "npm:@dietrichgebert/ponytail"
   ],
   "theme": "rosepine-dawn/rosepine",
+
+{{ if eq .chezmoi.os "darwin" -}}
+  "defaultProvider": "claude-bridge",
+  "defaultModel": "claude-sonnet-5-5",
+  "defaultThinkingLevel": "medium",
+{{ else }}
   "defaultProvider": "egghead",
   "defaultModel": "qwen4-35b-a3b",
   "defaultThinkingLevel": "medium",
+{{ end }}
   "hideThinkingBlock": true,
   "enabledModels": [
     "egghead/qwen4-35b-a3b",
