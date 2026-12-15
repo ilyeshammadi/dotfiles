@@ -19,6 +19,8 @@ require('conform').setup {
     zsh = { 'shfmt' },
     bash = { 'shfmt' },
     go = { 'golangci-lint' },
+		c = {'clang-format'},
+		cpp = {'clang-format'},
     htmldjango = { 'djlint' },
     nix = { 'nixfmt' },
     http = { 'injected' }, -- formats embedded bodies (e.g. JSON) via their own ft formatter
