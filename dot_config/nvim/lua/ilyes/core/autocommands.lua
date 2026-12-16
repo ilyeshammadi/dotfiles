@@ -57,3 +57,23 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'BufEnter', 'WinEnt
     vim.wo.colorcolumn = tw > 0 and vim.fn.search('\\%>' .. tw .. 'v.', 'nw') > 0 and '+1' or ''
   end,
 })
+
+
+-- WIP
+vim.api.nvim_create_user_command("Pi", function(o)
+	-- find the pane where the agent is running
+  local agents = "pi|claude|codex|opencode"
+	local filter = "#{m/r:^(" .. agents .. ")$,#{pane_current_command}}"
+  local pane = vim.fn.systemlist({ "tmux", "list-panes", "-f", filter, "-F", "#{pane_id}" })[1]
+  if not pane then return vim.notify("No agent pane in this window") end
+
+	-- build the message
+  local code = vim.api.nvim_buf_get_lines(0, o.line1 - 1, o.line2, false)
+  local msg = ("%s\n\n%s:%d-%d\n```%s\n%s\n```"):format(
+    o.args, vim.fn.expand("%:."), o.line1, o.line2, vim.bo.filetype, table.concat(code, "\n"))
+
+	-- copy/paste and hit Enter
+  vim.fn.system({ "tmux", "load-buffer", "-b", "ask", "-" }, msg)
+  vim.fn.system({ "tmux", "paste-buffer", "-p", "-d", "-b", "ask", "-t", pane })
+  vim.fn.system({ "tmux", "send-keys", "-t", pane, "Enter" })
+end, { range = true, nargs = "+" })
