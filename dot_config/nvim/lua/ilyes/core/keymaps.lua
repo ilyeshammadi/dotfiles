@@ -38,6 +38,11 @@ map('n', 'qq', function()
   vim.cmd(vim.fn.getqflist({ winid = 0 }).winid == 0 and 'copen' or 'cclose')
 end, { desc = 'Toggle quickfix', silent = true })
 
+-- Clear multicursor
+map('n', 'zQ', function()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace 'nvim.multicursor', 0, -1)
+end, { desc = 'Clear multicursors' })
+
 -- `K` and the `gr*`/`gO` set are Nvim defaults.
 map('n', 'gd', vim.lsp.buf.definition, { desc = 'Goto definition' })
 map('n', 'gD', vim.lsp.buf.declaration, { desc = 'Goto declaration' })
