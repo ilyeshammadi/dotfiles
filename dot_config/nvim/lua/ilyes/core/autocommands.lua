@@ -59,12 +59,20 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'BufEnter', 'WinEnt
 })
 
 -- Sends prompt to the agent running next to nvim in tmux.
-local agents = 'pi|claude|codex|opencode'
 local actions = { 'ask', 'fix', 'refactor', 'review', 'test' }
+local agents = { pi = true, claude = true, codex = true, opencode = true }
 vim.api.nvim_create_user_command('Agent', function(o)
-  -- find the pane running an agent
-  local filter = '#{m/r:^(' .. agents .. ')$,#{pane_current_command}}'
-  local pane = vim.fn.systemlist({ 'tmux', 'list-panes', '-f', filter, '-F', '#{pane_id}' })[1]
+  -- find the pane whose tty runs an agent (argv[0] or argv[1], e.g. `node /path/pi`)
+  local pane
+  for _, l in ipairs(vim.fn.systemlist { 'tmux', 'list-panes', '-F', '#{pane_id} #{pane_tty}' }) do
+    local id, tty = l:match '^(%S+) (%S+)$'
+    for _, args in ipairs(vim.fn.systemlist { 'ps', '-o', 'args=', '-t', tty }) do
+      local a0, a1 = args:match '^(%S+)%s*(%S*)'
+      if agents[vim.fs.basename(a0)] or agents[vim.fs.basename(a1)] then
+        pane = id
+      end
+    end
+  end
   if not pane then
     return vim.notify 'No agent pane in this window'
   end
@@ -114,5 +122,5 @@ end, {
       end)
       :totable()
   end,
-	desc = "Send the selected text with context to one of the pre-defined agents"
+  desc = 'Send the selected text with context to one of the pre-defined agents',
 })
