@@ -58,22 +58,61 @@ vim.api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI', 'BufEnter', 'WinEnt
   end,
 })
 
+-- Sends prompt to the agent running next to nvim in tmux.
+local agents = 'pi|claude|codex|opencode'
+local actions = { 'ask', 'fix', 'refactor', 'review', 'test' }
+vim.api.nvim_create_user_command('Agent', function(o)
+  -- find the pane running an agent
+  local filter = '#{m/r:^(' .. agents .. ')$,#{pane_current_command}}'
+  local pane = vim.fn.systemlist({ 'tmux', 'list-panes', '-f', filter, '-F', '#{pane_id}' })[1]
+  if not pane then
+    return vim.notify 'No agent pane in this window'
+  end
 
--- WIP
-vim.api.nvim_create_user_command("Pi", function(o)
-	-- find the pane where the agent is running
-  local agents = "pi|claude|codex|opencode"
-	local filter = "#{m/r:^(" .. agents .. ")$,#{pane_current_command}}"
-  local pane = vim.fn.systemlist({ "tmux", "list-panes", "-f", filter, "-F", "#{pane_id}" })[1]
-  if not pane then return vim.notify("No agent pane in this window") end
+  -- first word is the action; anything else is a question
+  local action, text = o.args:match '^(%S+)%s*(.*)$'
+  if not vim.tbl_contains(actions, action) then
+    action, text = 'ask', o.args
+  end
 
-	-- build the message
-  local code = vim.api.nvim_buf_get_lines(0, o.line1 - 1, o.line2, false)
-  local msg = ("%s\n\n%s:%d-%d\n```%s\n%s\n```"):format(
-    o.args, vim.fn.expand("%:."), o.line1, o.line2, vim.bo.filetype, table.concat(code, "\n"))
+  -- build the message
+  local lines = o.line1 == o.line2 and o.line1 or (o.line1 .. '-' .. o.line2)
+  local msg = {
+    vim.trim('[' .. action .. '] ' .. text),
+    '',
+    '`' .. vim.fn.expand '%:.' .. ':' .. lines .. '`',
+    '',
+    '```' .. vim.bo.filetype,
+    table.concat(vim.api.nvim_buf_get_lines(0, o.line1 - 1, o.line2, false), '\n'),
+    '```',
+  }
 
-	-- copy/paste and hit Enter
-  vim.fn.system({ "tmux", "load-buffer", "-b", "ask", "-" }, msg)
-  vim.fn.system({ "tmux", "paste-buffer", "-p", "-d", "-b", "ask", "-t", pane })
-  vim.fn.system({ "tmux", "send-keys", "-t", pane, "Enter" })
-end, { range = true, nargs = "+" })
+  -- errors and warnings on the selected lines
+  local level = vim.diagnostic.severity --[[@as table<integer|string, string|integer>]]
+  ---@diagnostic disable-next-line: param-type-mismatch
+  for _, d in ipairs(vim.diagnostic.get(0, { severity = { min = level.WARN } })) do
+    local line = d.lnum + 1
+    if line >= o.line1 and line <= o.line2 then
+      table.insert(msg, ('\n- %s line %d: %s'):format(level[d.severity], line, d.message))
+    end
+  end
+
+  -- paste it and press Enter
+  vim.fn.system({ 'tmux', 'load-buffer', '-b', 'agent', '-' }, table.concat(msg, '\n'))
+  vim.fn.system { 'tmux', 'paste-buffer', '-p', '-d', '-b', 'agent', '-t', pane }
+  vim.fn.system { 'tmux', 'send-keys', '-t', pane, 'Enter' }
+end, {
+  range = true,
+  nargs = '+',
+  -- setup the autocomplete for the actions
+  complete = function(lead)
+    return vim
+      ---@diagnostic disable-next-line: redundant-parameter
+      .iter(actions)
+      :filter(function(a)
+        return vim.startswith(a, lead)
+      end)
+      :totable()
+  end,
+	desc = "Send the selected text with context to one of the pre-defined agents"
+})
