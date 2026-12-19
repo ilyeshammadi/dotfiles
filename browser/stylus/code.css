@@ -1,0 +1,146 @@
+/* ==UserStyle==
+@name           ?
+@namespace      github.com/openstyles/stylus
+@version        1.0.0
+@description    A new userstyle
+@author         Me
+==/UserStyle== */
+
+
+/* No @-moz-document wrapper = applies to every site. */
+
+/* =====================================================================
+   0. SETTINGS
+   ===================================================================== */
+:root {
+  --my-code-font: "Iosevka Term", "Iosevka", ui-monospace, monospace;
+  --my-code-size: 15px;          /* code blocks, diffs, file views */
+  --my-inline-code-size: 0.9em;  /* `code` inside sentences; set to 15px for fully uniform */
+  --my-tab-size: 4;              /* width of a tab character, in spaces */
+}
+
+/* =====================================================================
+   1. SITE FONT VARIABLES
+   Catches places that read the site's own monospace variable.
+   ===================================================================== */
+:root, html, body {
+  --default-mono-font:           var(--my-code-font) !important; /* GitLab */
+  --gl-font-family-monospace:    var(--my-code-font) !important; /* GitLab UI */
+  --fontStack-monospace:         var(--my-code-font) !important; /* GitHub (Primer) */
+  --fonts-monospace:             var(--my-code-font) !important; /* Forgejo / Gitea */
+  --font-family-monospace:       var(--my-code-font) !important;
+  --font-mono:                   var(--my-code-font) !important; /* Tailwind */
+  --code-font-family:            var(--my-code-font) !important;
+  --monospace-font:              var(--my-code-font) !important;
+  --bs-font-monospace:           var(--my-code-font) !important; /* Bootstrap */
+  --ifm-font-family-monospace:   var(--my-code-font) !important; /* Docusaurus */
+  --vp-font-family-mono:         var(--my-code-font) !important; /* VitePress */
+  --md-code-font:                var(--my-code-font) !important; /* MkDocs Material */
+  --sl-font-mono:                var(--my-code-font) !important; /* Astro Starlight */
+}
+
+/* =====================================================================
+   2. FONT FAMILY — code containers
+   ===================================================================== */
+pre, code, kbd, samp, tt, var, textarea.code,
+/* highlighters */
+.hljs, pre[class*="language-"], code[class*="language-"],
+.shiki, div.highlight, .highlight pre, .codehilite, .sourceCode,
+/* editors that handle CSS font changes correctly */
+.CodeMirror, .cm-editor .cm-content, .cm-editor .cm-gutters,
+/* GitHub */
+.blob-code, .blob-num, .react-code-text, .react-code-lines,
+.react-line-number, #read-only-cursor-text-area,
+.diff-text-cell, .diff-line-number,
+/* GitLab */
+.line_content, .diff-line-num, .file-line-num, .code.highlight,
+/* Forgejo / Gitea */
+.lines-code, .lines-num, .code-inner,
+/* utility classes */
+.font-mono, .font-monospace, .text-monospace, .monospace, .gl-font-monospace {
+  font-family: var(--my-code-font) !important;
+  font-feature-settings: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* Font family — everything inside those containers, except icons.
+   Icons are skipped here instead of "reverted" later, because revert
+   would drop them back to the browser default font and break them. */
+:is(pre, code, .hljs, .shiki, .highlight, .CodeMirror, .cm-content,
+    .blob-code, .react-code-lines, .line_content, .lines-code, .code-inner)
+  :not(.fa, [class^="fa-"], [class*=" fa-"],
+       .material-icons, [class*="material-symbols"],
+       .codicon, [class^="codicon-"], [class*=" codicon-"],
+       .octicon, svg, svg *) {
+  font-family: var(--my-code-font) !important;
+  font-feature-settings: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* =====================================================================
+   3. FONT SIZE
+   Line height is left to each site: many use fixed row heights.
+   ===================================================================== */
+/* Inline code in text */
+:not(pre) > code, kbd, tt {
+  font-size: var(--my-inline-code-size) !important;
+}
+
+/* Code blocks, diffs, file views (these win over the inline rule) */
+pre, pre code, samp,
+.hljs, pre[class*="language-"], code[class*="language-"],
+.shiki, .highlight pre, .codehilite pre, .sourceCode,
+.CodeMirror, .cm-editor .cm-content, .cm-editor .cm-gutters,
+.blob-code, .blob-num, .react-code-text, .react-code-lines,
+.react-line-number, #read-only-cursor-text-area,
+.diff-text-cell, .diff-line-number,
+.line_content, .diff-line-num, .file-line-num, .file-content.code, .code.highlight,
+.lines-code, .lines-num, .code-inner {
+  font-size: var(--my-code-size) !important;
+}
+
+/* =====================================================================
+   4. GITLAB REPOSITORY FILE VIEW
+   GitLab sets the size on each line, so target the lines directly.
+   [data-type="simple"] = source view only, so rendered READMEs
+   (the "rich" view) keep their normal text font.
+   ===================================================================== */
+.file-content.code,
+.file-content.code :not(svg, svg *, .gl-icon),
+.blob-viewer[data-type="simple"] :not(svg, svg *, .gl-icon),
+.line-numbers, .line-numbers *,
+.line-links, .line-links * {
+  font-family: var(--my-code-font) !important;
+  font-size: var(--my-code-size) !important;
+  font-feature-settings: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* =====================================================================
+   5. TAB WIDTH
+   Browsers show a tab as 8 spaces by default, which makes tab-indented
+   code (all Go code) look far too wide. Same width everywhere.
+   ===================================================================== */
+pre, code, textarea,
+.hljs, .shiki, .highlight, .CodeMirror, .cm-content,
+.blob-code-inner, .react-code-text, .react-code-lines, #read-only-cursor-text-area,
+.line_content, .file-content.code, .lines-code, .code-inner {
+  -moz-tab-size: var(--my-tab-size) !important;
+  tab-size: var(--my-tab-size) !important;
+}
+
+/* Long lines: by default each site decides whether long lines wrap or
+   scroll sideways. To make every site scroll, remove the comment marks: */
+/*
+pre, pre code {
+  white-space: pre !important;
+  overflow-x: auto !important;
+}
+*/
+
+/* =====================================================================
+   NOT TARGETED ON PURPOSE
+   Monaco (VS Code web, GitLab Web IDE), Ace, xterm.js: they measure
+   characters in JavaScript, so a CSS font swap misplaces the cursor and
+   selection. Set the font in those tools' own settings instead.
+   ===================================================================== */

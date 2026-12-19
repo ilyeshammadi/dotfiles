@@ -1,6 +1,7 @@
 others/
 .stylua.toml
 README.md
+browser/
 
 
 {{ if eq .chezmoi.os "darwin" }}
