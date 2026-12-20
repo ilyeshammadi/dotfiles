@@ -27,7 +27,7 @@ vim.keymap.set('n', 'go', MiniDiff.toggle_overlay, { desc = 'Toggle diff overlay
 
 -- Mini Visits
 local visits = require 'mini.visits'
-visits.setup()
+visits.setup { silent = true }
 local visitsOpts = {
   filter = 'bookmark',
   -- stable order, so Left/Right cycling doesn't shuffle with recency
@@ -40,17 +40,29 @@ local visitsOpts = {
 }
 local map = vim.keymap.set
 
+-- Open menu with bookmarked files
 map('n', ',', function()
   visits.select_path(nil, visitsOpts)
 end, { silent = true })
+
+-- Bookmark current file
 map('n', '<C-s>', function()
-  visits.add_label(visitsOpts.filter)
-	visits.write_index()
+  local p = vim.api.nvim_buf_get_name(0)
+  if vim.tbl_contains(visits.list_paths(nil, visitsOpts), p) then
+    visits.remove_label 'bookmark'
+  else
+    visits.add_label 'bookmark'
+  end
+  visits.write_index()
 end, { silent = true })
+
+-- Go to the next file in the list
 map('n', '<Left>', function()
   visits.iterate_paths('forward', nil, visitsOpts)
   vim.cmd 'norm zz'
 end, { silent = true })
+
+-- Go to the previous file in the list
 map('n', '<Right>', function()
   visits.iterate_paths('backward', nil, visitsOpts)
   vim.cmd 'norm zz'
