@@ -50,7 +50,6 @@ vim.pack.add {
   'https://github.com/stevearc/oil.nvim',
   'https://github.com/hedyhli/outline.nvim',
   'https://github.com/crispgm/nvim-tabline',
-  { src = 'https://github.com/ThePrimeagen/harpoon', version = 'harpoon2' },
   'https://github.com/christoomey/vim-tmux-navigator',
 
   'https://github.com/obsidian-nvim/obsidian.nvim',

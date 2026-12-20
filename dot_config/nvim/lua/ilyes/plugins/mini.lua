@@ -24,3 +24,34 @@ hipatterns.setup {
 }
 
 vim.keymap.set('n', 'go', MiniDiff.toggle_overlay, { desc = 'Toggle diff overlay' })
+
+-- Mini Visits
+local visits = require 'mini.visits'
+visits.setup()
+local core = {
+  filter = 'bookmark',
+  -- stable order, so Left/Right cycling doesn't shuffle with recency
+  sort = function(paths)
+    table.sort(paths, function(a, b)
+      return a.path < b.path
+    end)
+    return paths
+  end,
+}
+local map = vim.keymap.set
+
+map('n', ',', function()
+  visits.select_path(nil, core)
+end, { silent = true })
+map('n', '<C-s>', function()
+  visits.add_label 'bookmark'
+	visits.write_index()
+end, { silent = true })
+map('n', '<Left>', function()
+  visits.iterate_paths('forward', nil, core)
+  vim.cmd 'norm zz'
+end, { silent = true })
+map('n', '<Right>', function()
+  visits.iterate_paths('backward', nil, core)
+  vim.cmd 'norm zz'
+end, { silent = true })
