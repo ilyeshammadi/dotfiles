@@ -28,7 +28,7 @@ vim.keymap.set('n', 'go', MiniDiff.toggle_overlay, { desc = 'Toggle diff overlay
 -- Mini Visits
 local visits = require 'mini.visits'
 visits.setup()
-local core = {
+local visitsOpts = {
   filter = 'bookmark',
   -- stable order, so Left/Right cycling doesn't shuffle with recency
   sort = function(paths)
@@ -41,17 +41,17 @@ local core = {
 local map = vim.keymap.set
 
 map('n', ',', function()
-  visits.select_path(nil, core)
+  visits.select_path(nil, visitsOpts)
 end, { silent = true })
 map('n', '<C-s>', function()
-  visits.add_label 'bookmark'
+  visits.add_label(visitsOpts.filter)
 	visits.write_index()
 end, { silent = true })
 map('n', '<Left>', function()
-  visits.iterate_paths('forward', nil, core)
+  visits.iterate_paths('forward', nil, visitsOpts)
   vim.cmd 'norm zz'
 end, { silent = true })
 map('n', '<Right>', function()
-  visits.iterate_paths('backward', nil, core)
+  visits.iterate_paths('backward', nil, visitsOpts)
   vim.cmd 'norm zz'
 end, { silent = true })
