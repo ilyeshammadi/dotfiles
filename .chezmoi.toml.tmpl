@@ -1,3 +1,4 @@
+{{- $profile := promptChoiceOnce . "profile" "Profile" (list "personal" "work") -}}
 encryption = "age"
 [age]
     identity = "~/.age/key.txt"
@@ -9,7 +10,8 @@ encryption = "age"
 
 [data]
 	name = "ilyes"
-	email = "hammadiilyesahmed@gmail.com"
+	profile = "{{ $profile }}"
+	email = "{{ if eq $profile "work" }}ihammadi@expediagroup.com{{ else }}hammadiilyesahmed@gmail.com{{ end }}"
 	machineType = "{{ promptStringOnce . "machineType" "Machine type (laptop/devbox)" }}"
 
 [data.wezterm]

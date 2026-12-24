@@ -30,3 +30,7 @@ wallpapers
 .skhdrc
 
 {{ end }}
+
+{{ if ne .profile "personal" }}
+.aws
+{{ end }}
