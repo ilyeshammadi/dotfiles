@@ -2,7 +2,12 @@
 auto_advance = "all"   # a waiting break gets no break_start hook until resumed, so tomat-menu pauses each break instead
 
 [sound]
-enabled = false
+mode = "embedded"   # tomat's own player; the files below replace its default sounds
+volume = 0.15
+# KDE Ocean sound theme (CC-BY-SA-4.0, see sounds/*.license)
+work_to_break = "{{ .chezmoi.homeDir }}/.config/tomat/sounds/completion-success.wav"
+work_to_long_break = "{{ .chezmoi.homeDir }}/.config/tomat/sounds/outcome-success.wav"
+break_to_work = "{{ .chezmoi.homeDir }}/.config/tomat/sounds/service-login.wav"
 
 [notification]
 enabled = false
