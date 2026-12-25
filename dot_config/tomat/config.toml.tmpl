@@ -1,0 +1,30 @@
+[timer]
+auto_advance = "all"   # a waiting break gets no break_start hook until resumed, so tomat-menu pauses each break instead
+
+[sound]
+enabled = false
+
+[notification]
+enabled = false
+
+# Status bar segment: tmux status-right runs `tomat status -o plain`.
+# #[...] are tmux colours; always 9 cells so the bar doesn't shift.
+[display]
+text_format = " {icon} {state}{time} #[default]"
+text_format_idle = " {icon} --:-- #[default]"
+
+[display.icons]
+work = "#[fg=#6e6a86]"        # hourglass, muted (also shown when idle)
+break = "#[fg=#9ccfd8]"       # coffee, foam
+long_break = "#[fg=#9ccfd8]"
+play = ""
+pause = ""
+stop = ""
+
+[hooks.on_break_start]
+cmd = "{{ .chezmoi.homeDir }}/.scripts/tomat-menu"
+args = ["hook"]
+
+[hooks.on_long_break_start]
+cmd = "{{ .chezmoi.homeDir }}/.scripts/tomat-menu"
+args = ["hook"]
