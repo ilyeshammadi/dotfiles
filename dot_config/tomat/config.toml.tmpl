@@ -16,11 +16,11 @@ enabled = false
 # #[...] are tmux colours; always 9 cells so the bar doesn't shift.
 [display]
 text_format = " {icon} {state}{time} #[default]"
-text_format_idle = " {icon} --:-- #[default]"
+text_format_idle = " #[fg=#6e6a86] --:-- #[default]"   # muted: nothing running
 
 [display.icons]
-work = "#[fg=#6e6a86]"        # hourglass, muted (also shown when idle)
-break = "#[fg=#9ccfd8]"       # coffee, foam
+work = "#[fg=#908caa]"        # hourglass, subtle like the rest of status-right
+break = "#[fg=#9ccfd8]"       # coffee, foam: informational
 long_break = "#[fg=#9ccfd8]"
 play = ""
 pause = ""

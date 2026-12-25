@@ -11,9 +11,9 @@ json=$(tomat status -f '{phase} {time}' 2>/dev/null)
 class=${json##*\"class\":\"} class=${class%%\"*}
 title=${json#*\"text\":\"} title=${title%%\"*}
 
-# Rose Pine on the base background, like the prefix + a popup.
+# Rose Pine: text on base (like the prefix + a popup), highlight-high border.
 show() {
-  $tmux display-menu -b rounded -s 'fg=#e0def4,bg=#191724' -S 'fg=#6e6a86,bg=#191724' "$@"
+  $tmux display-menu -b rounded -s 'fg=#e0def4,bg=#191724' -S 'fg=#524f67,bg=#191724' "$@"
 }
 
 menu() {
@@ -30,13 +30,13 @@ menu() {
         *-paused) toggle="Start break" ;; # breaks wait paused (see hook)
         *) toggle=Pause ;;
       esac
-      skip="Skip break"
-      case $class in work*) skip="Skip to break" ;; esac
+      skip="Skip break" accent='#[fg=#9ccfd8]' # foam, like the bar during a break
+      case $class in work*) skip="Skip to break" accent= ;; esac
       # skip passes the phase along: a menu left open into the next phase must not skip that one
-      show -T " $title " \
+      show -T "$accent $title " \
         "$toggle" p "run-shell -b 'tomat toggle -q'" \
         "$skip" s "run-shell -b '$0 skip ${class%-paused}'" \
-        "Stop" x "run-shell -b 'tomat stop -q'"
+        "#[fg=#eb6f92]Stop" x "run-shell -b 'tomat stop -q'"
       ;;
     *) $tmux display-message "tomat daemon is not running" ;;
   esac
