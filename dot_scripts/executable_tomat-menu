@@ -1,22 +1,27 @@
 #!/bin/sh
-# tmux front-end for tomat (pomodoro daemon). Wired up in ~/.tmux.conf and ~/.config/tomat/config.toml.
-#   tomat-menu menu     menu for the current state (prefix + T)
-#   tomat-menu hook     break-start hook: pause the break and show the menu, so breaks never run on their own
+# tmux front-end for tomat (the pomodoro daemon). Wired up in ~/.tmux.conf and ~/.config/tomat/config.toml.
+#
+#   tomat-menu menu   menu for the current state (prefix + T)
+#   tomat-menu hook   tomat's break-start hook: pause the break and show the menu, so breaks never start on their own
+#   break, start, skip: internal, called from the menu
+#
+# "Start break" switches to the dashboard (~/.scripts/tmux-dashboard), which has a Pomodoro section.
+
+# Rose Pine
+base='#191724' text='#e0def4' hl_high='#524f67' love='#eb6f92' foam='#9ccfd8'
 
 # tomat hooks run with a minimal PATH.
 tmux=$(command -v tmux || echo /run/current-system/sw/bin/tmux)
 
 # tomat's JSON status. class: idle, work, break, long-break (+ "-paused"), or disconnected.
-json=$(tomat status -f '{phase} {time}' 2>/dev/null)
-class=${json##*\"class\":\"} class=${class%%\"*}
-title=${json#*\"text\":\"} title=${title%%\"*}
-
-# Rose Pine: text on base (like the prefix + a popup), highlight-high border.
-show() {
-  $tmux display-menu -b rounded -s 'fg=#e0def4,bg=#191724' -S 'fg=#524f67,bg=#191724' "$@"
+read_status() {
+  json=$(tomat status -f '{phase} {time}' 2>/dev/null)
+  class=${json##*\"class\":\"} class=${class%%\"*}
+  title=${json#*\"text\":\"} title=${title%%\"*} # e.g. "Work 24:59"
 }
 
 menu() {
+  show() { $tmux display-menu -b rounded -s "fg=$text,bg=$base" -S "fg=$hl_high,bg=$base" "$@"; }
   case $class in
     idle)
       show -T " Pomodoro " \
@@ -26,26 +31,27 @@ menu() {
       ;;
     work* | break* | long-break*)
       case $class in
-        work-paused) toggle=Resume ;;
-        *-paused) toggle="Start break" ;; # breaks wait paused (see hook)
-        *) toggle=Pause ;;
+        work-paused) toggle=Resume cmd="tomat toggle -q" ;;
+        *-paused) toggle="Start break" cmd="$0 break" ;; # breaks wait paused (see hook)
+        *) toggle=Pause cmd="tomat toggle -q" ;;
       esac
-      skip="Skip break" accent='#[fg=#9ccfd8]' # foam, like the bar during a break
+      skip="Skip break" accent="#[fg=$foam]"
       case $class in work*) skip="Skip to break" accent= ;; esac
       # skip passes the phase along: a menu left open into the next phase must not skip that one
       show -T "$accent $title " \
-        "$toggle" p "run-shell -b 'tomat toggle -q'" \
+        "$toggle" p "run-shell -b '$cmd'" \
         "$skip" s "run-shell -b '$0 skip ${class%-paused}'" \
-        "#[fg=#eb6f92]Stop" x "run-shell -b 'tomat stop -q'"
+        "#[fg=$love]Stop" x "run-shell -b 'tomat stop -q'"
       ;;
     *) $tmux display-message "tomat daemon is not running" ;;
   esac
 }
 
 case $1 in
-  menu) menu ;;
-  hook) tomat pause -q && exec "$0" menu ;; # re-run to read the paused state
+  menu) read_status && menu ;;
+  hook) tomat pause -q && exec "$0" menu ;;   # re-run to read the paused state
+  break) tomat resume -q && exec "${0%/*}/tmux-dashboard" ;; # "Start break"
   start) tomat start -q -w "${2:-25}" 2>/dev/null || $tmux display-message "work minutes must be a number" ;;
-  skip) [ "${class%-paused}" = "$2" ] && tomat skip -q ;;
+  skip) read_status && [ "${class%-paused}" = "$2" ] && tomat skip -q ;;
 esac
 exit 0

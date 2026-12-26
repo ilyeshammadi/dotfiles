@@ -1,0 +1,135 @@
+#!/bin/sh
+# Dashboard: a tmux session made of sections. prefix + b opens it; prefix + b again or Ctrl-C closes it.
+# Needs curl, jq, chafa. Optional: tomat, Super Productivity (Settings > Misc > Enable local REST API).
+
+city=Amsterdam
+image=$HOME/.config/tmux-dashboard/ayat-al-kursi.png # Bismillah + Ayat al-Kursi, already in Rose Pine colours
+text='#e0def4' muted='#6e6a86' subtle='#908caa' hl_high='#524f67' foam='#9ccfd8'
+
+fg() {
+  h=${1#\#}
+  printf '\033[38;2;%d;%d;%dm' "0x$(printf %.2s "$h")" "0x$(printf %.2s "${h#??}")" "0x${h#????}"
+}
+
+# Redraw the pane with stdin, without clearing first (no flicker).
+draw() { printf '\033[H'; sed "s/\$/$(printf '\033[K')/"; printf '\033[J'; }
+
+# Print n blank lines / n spaces (nothing if n < 1).
+lines() { [ "$1" -gt 0 ] && printf "%${1}s" | tr ' ' '\n'; }
+spaces() { [ "$1" -gt 0 ] && printf "%${1}s"; }
+
+# Super Productivity's local REST API. The token goes in on stdin, out of the process list.
+sp() {
+  token=$(cat ~/.config/superProductivity/local-rest-api-token \
+    ~/Library/Application\ Support/superProductivity/local-rest-api-token 2>/dev/null)
+  [ -n "$token" ] && printf 'Authorization: Bearer %s\n' "$token" |
+    curl -fs --noproxy 127.0.0.1 -m 1 -H @- "http://127.0.0.1:3876$1"
+}
+
+create() {
+  hold='tail -f /dev/null' # placeholder until the layout is final, so each section starts at its real size
+  time=$(tmux new-session -d -P -F '#{pane_id}' -s dashboard -x "$(tmux display -p '#{window_width}')" \
+    -y "$(tmux display -p '#{client_height}')" "$hold")
+  tmux set -t dashboard status off
+  weather=$(tmux split-window -h -l 50% -t "$time" -P -F '#{pane_id}' "$hold")
+  tasks=$(tmux split-window -f -v -l 50% -t "$time" -P -F '#{pane_id}' "$hold")
+  verse=$(tmux split-window -h -l 50% -t "$tasks" -P -F '#{pane_id}' "$hold")
+  pomodoro=$(tmux split-window -f -v -l 2 -t "$tasks" -P -F '#{pane_id}' "$hold")
+  tmux respawn-pane -k -t "$time" "$0 time" \; respawn-pane -k -t "$weather" "$0 weather" \; \
+    respawn-pane -k -t "$tasks" "$0 tasks" \; respawn-pane -k -t "$verse" "$0 verse" \; \
+    respawn-pane -k -t "$pomodoro" "$0 pomodoro"
+  tmux clock-mode -t "$time" \; select-pane -t "$weather" -T "Weather, $(echo "$city" | tr + ' ')" \; \
+    select-pane -t "$tasks" -T Today \; select-pane -t "$verse" -T 'Ayat al-Kursi, Al-Baqara 2:255' \; \
+    select-pane -t "$pomodoro" -T Pomodoro
+  tmux set -w -t dashboard pane-border-status top \; set -w -t dashboard pane-border-format "#[fg=$subtle] #{pane_title} " \; \
+    set-hook -t dashboard pane-exited 'kill-session -t dashboard' \; set -t dashboard @dashboard 1
+}
+
+if [ -z "$1" ]; then
+  [ "$(tmux show -qv -t dashboard @dashboard 2>/dev/null)" = 1 ] || { tmux kill-session -t dashboard 2>/dev/null; create; }
+  exec tmux switch-client -t dashboard
+fi
+
+printf '\033[?25l\033[?7l' # sections: no cursor, no line wrapping
+case $1 in
+
+  time) # tmux's clock-mode covers this pane; underneath, keep its title on today's date, in English
+    while :; do
+      printf '\033]2;%s\033\\' "$(LC_ALL=C date '+%A %d %B')"
+      sleep 60
+    done
+    ;;
+
+  weather)
+    while :; do
+      lines=$(curl -fsm 10 "https://wttr.in/$city?format=j1" | LC_ALL=C jq -r --arg today "$(date +%F)" '
+        def clean: sub(" +$"; "");
+        def pad: ("   " + tostring)[-3:];
+        def hm: capture("(?<h>\\d+):(?<m>\\d+) (?<p>.)M")
+          | ("0" + ((.h | tonumber) % 12 + (if .p == "P" then 12 else 0 end) | tostring))[-2:] + ":" + .m;
+        [.weather[] | select(.date >= $today)] as $days
+        | (.current_condition[0]
+            | "\(.temp_C)°C  \(.weatherDesc[0].value | clean)",
+              "feels \(.FeelsLikeC)°  ·  wind \(.windspeedKmph) km/h \(.winddir16Point)  ·  humidity \(.humidity)%"),
+          ($days[0].astronomy[0] | "sunrise \(.sunrise | hm)  ·  sunset \(.sunset | hm)"),
+          "",
+          ($days[] | "\(.date | strptime("%Y-%m-%d") | mktime | strftime("%a"))  \(.mintempC | pad)° \(.maxtempC | pad)°  \(.hourly[4].weatherDesc[0].value | clean)")')
+      [ -n "$lines" ] || lines="weather unavailable"
+      # centred in the pane: first line in text colour, the rest muted
+      set -- $(stty size </dev/tty)
+      width=$(printf '%s\n' "$lines" | awk '{ if (length > w) w = length } END { print w }')
+      {
+        lines $((($1 - $(printf '%s\n' "$lines" | wc -l)) / 2))
+        printf '%s\n' "$lines" | sed "s/^/$(spaces $((($2 - width) / 2)))/; 1s/^/$(fg "$text")/; 2,\$s/^/$(fg "$muted")/"
+      } | draw
+      sleep 900
+    done
+    ;;
+
+  tasks) # Super Productivity: the focused task, then the rest of today's
+    while :; do
+      current=$(sp /task-control/current)
+      list=$(sp '/tasks?tagId=TODAY')
+      set -- $(stty size </dev/tty)
+      if [ -n "$list" ]; then
+        {
+          echo
+          printf '%s' "$current" | jq -r '.data.title // empty' | sed "s/^/  $(fg "$text")▶ /"
+          printf '%s' "$list" | jq -r --arg id "$(printf '%s' "$current" | jq -r '.data.id // ""')" \
+            '.data[] | select(.id != $id) | .title' | sed "s/^/    $(fg "$muted")/"
+        } | head -n "$1" | draw
+      else
+        printf '\n  %sSuper Productivity is closed or its local REST API is off\n' "$(fg "$muted")" | draw
+      fi
+      sleep 2
+    done
+    ;;
+
+  verse)
+    set -- $(stty size)
+    chafa -f kitty --passthrough tmux --view-size "$2x$1" --size "$(($2 * 9 / 10))x$(($1 - 1))" --align mid,center "$image"
+    printf '\033[?25l'          # chafa shows the cursor again
+    exec tail -f /dev/null      # keep the pane open
+    ;;
+
+  pomodoro) # tomat's timer and a progress bar
+    while :; do
+      read -r class percent time session <<EOF
+$(tomat status -f '{time} {session}' 2>/dev/null | jq -r '"\(.class) \(.percentage | floor) \(.text)"')
+EOF
+      case $class in
+        work) colour=$text label="Focus $session" ;;
+        break | long-break) colour=$foam label=Break ;;
+        work-paused) colour=$muted label="Focus $session, paused" ;;
+        *-paused) colour=$muted label="Break, waiting" ;;
+        idle) colour=$muted label="No pomodoro  (prefix + T)" time= percent=0 ;;
+        *) colour=$muted label="tomat is not running" time= percent=0 ;;
+      esac
+      case $class in *-paused) percent=0 ;; esac
+      width=$(($(stty size </dev/tty | cut -d' ' -f2) - 32)) && done=$((width * percent / 100))
+      bar=$(printf "%${done}s" | sed 's/ /━/g')$(fg "$hl_high")$(printf "%$((width - done))s" | sed 's/ /━/g')
+      printf '  %s%-20s %5s  %s\n' "$(fg "$colour")" "$label" "$time" "$bar" | draw
+      sleep 1
+    done
+    ;;
+esac

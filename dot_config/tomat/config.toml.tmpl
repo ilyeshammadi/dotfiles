@@ -26,6 +26,7 @@ play = ""
 pause = ""
 stop = ""
 
+# Breaks never start on their own: the hook pauses each one and opens the menu (tomat-menu hook).
 [hooks.on_break_start]
 cmd = "{{ .chezmoi.homeDir }}/.scripts/tomat-menu"
 args = ["hook"]
