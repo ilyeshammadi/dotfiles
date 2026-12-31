@@ -1,7 +1,11 @@
 {
   "lastChangelogVersion": "1.5.2",
   "packages": [
+{{ if eq .chezmoi.os "darwin" -}}
     "npm:pi-claude-bridge",
+{{ else }}
+    "npm:@juanbenjumea/pi-vibe-acp",
+{{ end }}
     "npm:pi-web-access",
     "npm:pi-lens",
     "npm:pi-plan",
@@ -10,26 +14,25 @@
     "npm:@dietrichgebert/ponytail"
   ],
   "theme": "rosepine-dawn/rosepine",
-
 {{ if eq .chezmoi.os "darwin" -}}
   "defaultProvider": "claude-bridge",
   "defaultModel": "claude-sonnet-5-5",
   "defaultThinkingLevel": "medium",
 {{ else }}
-  "defaultProvider": "egghead",
-  "defaultModel": "muse-glimmer-1.5-30b",
-  "defaultThinkingLevel": "medium",
+  "defaultProvider": "vibe",
+  "defaultModel": "mistral-5-0-nano",
+  "defaultThinkingLevel": "high",
 {{ end }}
   "hideThinkingBlock": true,
   "enabledModels": [
-    "egghead/muse-glimmer-1.5-30b",
-    "egghead/qwen4-35b-a3b",
+{{ if eq .chezmoi.os "darwin" -}}
     "claude-bridge/claude-sonnet-5-5",
     "claude-bridge/claude-opus-5-5",
     "claude-bridge/claude-haiku-5-5"
-  ],
-  "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.2"
-  }
+{{ else }}
+    "egghead/muse-glimmer-1.5-30b",
+    "egghead/qwen4-35b-a3b",
+    "vibe/mistral-5-0-nano"
+{{ end }}
+  ]
 }

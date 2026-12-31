@@ -9,13 +9,13 @@ browser/
 .config/sway
 .config/i3
 .config/waybar
+.pi/agent/models.json
 
-{{ end }}
-
-{{ if eq .chezmoi.os "linux" }}
+{{ else }}
 
 .yabairc
 .skhdrc
+.pi/agent/claude-bridge.json
 
 {{ end }}
 
